@@ -31,6 +31,7 @@ LABEL devcontainer.metadata='[{"remoteUser":"avd"},{"entrypoint":"/usr/local/sha
 # on Codespaces, Gitlab Runner, etc.
 ENV ANSIBLE_CONFIG="ansible.cfg"
 ENV PATH=$PATH:/home/avd/.local/bin
+ENV PYTHONWARNINGS="ignore:DSA is deprecated"
 
 # Force Python/requests to use the OS trust store instead of its own built-in one
 # ENV REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
