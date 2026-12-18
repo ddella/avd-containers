@@ -173,6 +173,7 @@ USER avd
 
 ### Upgrade pip for user 'avd'
 RUN python3 -m pip install --no-cache-dir --user --upgrade pip \
+    && pip install --no-cache-dir --user --upgrade certifi \
     && python3 -m pip --version
 
 COPY --chown=avd:avd git-prompt.sh git-prompt.zsh /home/avd/
