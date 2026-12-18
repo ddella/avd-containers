@@ -171,6 +171,10 @@ ENV AVD_PYTHON_VERSION=${AVD_PYTHON_VERSION} \
 # Switch back to the AVD base image's 'avd' user
 USER avd
 
+### Upgrade pip for user 'avd'
+RUN python3 -m pip install --no-cache-dir --user --upgrade pip \
+    && python3 -m pip --version
+
 COPY --chown=avd:avd git-prompt.sh git-prompt.zsh /home/avd/
 RUN mv ~/git-prompt.sh ~/.git-prompt.sh \
     && curl -fsSL --retry 3 --max-time 30 \
@@ -182,6 +186,11 @@ RUN echo 'source ~/git-prompt.zsh' >> ~/.zshrc
 
 # Install the latest 'yamllint'
 RUN pip install --no-cache-dir --user --upgrade yamllint
+
+### Install cookiecutter via pipx (isolated venv prevents dependency conflicts with AVD)
+RUN pip install --no-cache-dir --user pipx \
+    && python3 -m pipx install cookiecutter \
+    && ~/.local/bin/cookiecutter --version
 
 ### Special Python modules, installed as 'avd' in ~/.local like AVD and its certifi in the base image.
 # Upgrading 'certifi' gets the latest public root CAs. The private certificates are added
