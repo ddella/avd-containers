@@ -96,17 +96,20 @@ RUN if [ "$AGE_VERSION" = latest ]; then \
     && age --version
 
 # yq YAML processor cli adds 16 MB
-RUN if [ "$YQ_VERSION" = latest ]; then \
-        YQ_VERSION=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+# yq YAML processor cli adds 16 MB
+RUN CURL=(curl -fsSL --connect-timeout 15 --max-time 120 \
+              --retry 5 --retry-delay 3 --retry-all-errors) \
+    && if [ "$YQ_VERSION" = latest ]; then \
+        YQ_VERSION=$("${CURL[@]}" -I -o /dev/null -w '%{url_effective}' \
         https://github.com/mikefarah/yq/releases/latest | sed 's#.*/##'); \
     fi \
     && YQ_VERSION="v${YQ_VERSION#v}" \
     && YQ_BIN="yq_linux_${TARGETARCH}" \
     && YQ_URL="https://github.com/mikefarah/yq/releases/download/${YQ_VERSION}" \
     && echo "Installing yq ${YQ_VERSION} for ${TARGETARCH}" \
-    && curl -fsSLO "${YQ_URL}/${YQ_BIN}" \
-    && IDX=$(curl -fsSL "${YQ_URL}/checksums_hashes_order" | grep -nx 'SHA-256' | cut -d: -f1) \
-    && YQ_SHA256=$(curl -fsSL "${YQ_URL}/checksums" | awk -v f="$((IDX + 1))" -v n="${YQ_BIN}" '$1 == n {print $f}') \
+    && "${CURL[@]}" -O "${YQ_URL}/${YQ_BIN}" \
+    && IDX=$("${CURL[@]}" "${YQ_URL}/checksums_hashes_order" | grep -nx 'SHA-256' | cut -d: -f1) \
+    && YQ_SHA256=$("${CURL[@]}" "${YQ_URL}/checksums" | awk -v f="$((IDX + 1))" -v n="${YQ_BIN}" '$1 == n {print $f}') \
     && echo "${YQ_SHA256}  ${YQ_BIN}" | sha256sum -c - \
     && install -m 0755 "${YQ_BIN}" /usr/local/bin/yq \
     && rm -f "${YQ_BIN}" \
