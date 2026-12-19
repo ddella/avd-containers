@@ -6,16 +6,25 @@ Keeping the image name in sync: it now appears in 3 places in the same file.
 When you bump the version, update all 3. A find-and-replace on the value of
   key 👉 "image"
 
+⚠️ To pull from GitLab instead of GitHub ⚠️
+Switch all 3 to the same registry, or check-update.sh compares the container with the wrong image:
+  1. "image"               👉 comment the GitHub line, uncomment the GitLab line
+  2. "initializeCommand"   👉 comment the GitHub line, uncomment the GitLab line
+  3. "DEVCONTAINER_IMAGE"  👉 in "containerEnv", comment the GitHub line, uncomment the GitLab line
+The GitHub and GitLab images are separate builds, with different build times.
+
 */
 
 {
 "name": "NetDevOps Dev Container",
   // 👉GitHub registry👈
   "image": "ghcr.io/ddella/avd-containers/acme-avd6.5.0-python3.14:latest",
-  "initializeCommand": "docker pull ghcr.io/ddella/avd-containers/acme-avd6.5.0-python3.14:latest",
-  // 👉GitLab registry👈
+  // Pulls the newest :latest on every start. "|| true": if the pull fails (offline, registry down),
+  // the container still starts with the image already on this machine.
+  "initializeCommand": "docker pull ghcr.io/ddella/avd-containers/acme-avd6.5.0-python3.14:latest || true",
+  // 👉GitLab registry👈 (also switch DEVCONTAINER_IMAGE in "containerEnv")
   // "image": "registry.gitlab.com/ddella/avd-containers/acme-avd6.5.0-python3.14:latest",
-  // "initializeCommand": "docker pull registry.gitlab.com/ddella/avd-containers/acme-avd6.5.0-python3.14:latest",
+  // "initializeCommand": "docker pull registry.gitlab.com/ddella/avd-containers/acme-avd6.5.0-python3.14:latest || true",
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1.11.0": {
       "version": "latest",
@@ -40,8 +49,11 @@ When you bump the version, update all 3. A find-and-replace on the value of
     "TZ": "America/Montreal",
     // AGE private key, available to every process (not only zsh)
     "AGE_PRIVATE_KEY": "/home/avd/.ssh/id_ed25519_avd",
-    // Read by check-update.sh. ⚠️ Keep in sync with "image" and "initializeCommand"
-    "DEVCONTAINER_IMAGE": "registry.gitlab.com/ddella/avd-containers/acme-avd6.5.0-python3.14:latest"
+    // Read by check-update.sh. ⚠️ Keep in sync with "image" and "initializeCommand" (same registry)
+    // 👉GitHub registry👈
+    "DEVCONTAINER_IMAGE": "ghcr.io/ddella/avd-containers/acme-avd6.5.0-python3.14:latest"
+    // 👉GitLab registry👈
+    // "DEVCONTAINER_IMAGE": "registry.gitlab.com/ddella/avd-containers/acme-avd6.5.0-python3.14:latest"
   },
 
   // tells the container to share the kernel's hostname namespace with your local machine

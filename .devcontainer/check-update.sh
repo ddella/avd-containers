@@ -33,8 +33,20 @@ CURRENT_TIME=$(sudo docker inspect -f '{{index .Config.Labels "org.opencontainer
 # echo "LATEST_TIME:  [$LATEST_TIME]"
 # echo "CURRENT_TIME: [$CURRENT_TIME]"
 
-# Compare the IDs and print a loud warning if they mismatch
-if [ -n "$LATEST_TIME" ] && [ -n "$CURRENT_TIME" ] && [ "$LATEST_TIME" != "$CURRENT_TIME" ]; then
+# A missing timestamp means the check can't be done: say so instead of reporting "up to date".
+# Usual causes: the image isn't on this machine (DEVCONTAINER_IMAGE names another registry than
+# "image" and "initializeCommand"), Docker isn't reachable, or the image has no created label.
+if [ -z "$LATEST_TIME" ] || [ -z "$CURRENT_TIME" ]; then
+  echo -e "\n\033[1;43m\033[1;30m ============================================================ \033[0m"
+  echo -e "\033[1;33m ⚠️  UPDATE CHECK SKIPPED: a build time could not be read.      \033[0m"
+  echo -e "\033[1;33m  Image ($IMAGE):  \033[0m"
+  echo -e "\033[1;33m    build time:     ${LATEST_TIME:-not found}  \033[0m"
+  echo -e "\033[1;33m  Container ($HOSTNAME):  \033[0m"
+  echo -e "\033[1;33m    build time:     ${CURRENT_TIME:-not found}  \033[0m"
+  echo -e "\033[1;33m  Check that DEVCONTAINER_IMAGE uses the same registry as \"image\".  \033[0m"
+  echo -e "\033[1;43m\033[1;30m ============================================================ \033[0m\n"
+# Compare the build times and print a loud warning if they mismatch
+elif [ "$LATEST_TIME" != "$CURRENT_TIME" ]; then
   echo -e "\n\033[1;41m\033[1;37m ============================================================ \033[0m"
   echo -e "\033[1;33m ⚠️  IMAGE UPDATE DETECTED: A newer version was pulled.        \033[0m"
   echo -e "\033[1;33m    Please run 'Dev Containers: Rebuild Container' to apply.  \033[0m"
