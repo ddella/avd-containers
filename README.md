@@ -114,7 +114,7 @@ arista.avd 6.5.0
         └── ansible.utils >=3.0.0
 ```
 
-**Tools:** `git`, `make`, `curl`, `wget`, `jq`, `less`, `nano`, `vim-tiny`, `htop`, `lsof`, `tree`, `rsync`, `unzip`, `xz-utils`, `procps`, `iproute2`, `net-tools`, `sudo`, an SSH client and server, and zsh with Oh My Zsh.
+**Tools:** `git`, `make`, `curl`, `jq`, `less`, `nano`, `vim-tiny`, `htop`, `lsof`, `tree`, `rsync`, `unzip`, `xz-utils`, `procps`, `iproute2`, `sudo`, an SSH client and server, and zsh with Oh My Zsh.
 
 Debian packages, `pip` and `certifi` are upgraded every time the image is built.
 

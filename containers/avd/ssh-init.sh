@@ -14,6 +14,10 @@ sudoIf()
 }
 
 
+# ** Create the SSH host keys **
+# The image ships without host keys, so each container gets its own. -A only creates missing keys.
+sudoIf ssh-keygen -A
+
 # ** Start SSH server **
 sudoIf /etc/init.d/ssh start 2>&1 | sudoIf tee /tmp/sshd.log > /dev/null
 
